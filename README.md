@@ -27,6 +27,16 @@ npm run build
 
 The output will be in the `dist/` directory.
 
+## Preview Before Publishing
+
+| Branch | Published at | Workflow |
+|---|---|---|
+| `master` | https://rtodea.github.io/weblog/ (the live site) | `.github/workflows/deploy.yml` |
+| `next` | https://rtodea.github.io/weblog-next/ (preview) | `.github/workflows/preview.yml` |
+
+Push a change to `next`, read it on the preview address, then merge `next` into `master` to publish it.
+The preview is built with `WEBLOG_PREVIEW=1`, which changes the site title to "Weblog (preview)" and asks search engines not to index it.
+
 ## Project Structure
 
 - `src/`: Contains the markdown source files and assets.

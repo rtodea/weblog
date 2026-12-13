@@ -85,7 +85,7 @@ const n_summary = Generators.input(n_summary_input);
 
 The **${tex`p`}-value** answers one question:
 
-> If nothing special is going on, how often would pure luck give a result at least as lopsided as the one I just saw?
+> If nothing special is going on, how often would pure luck give a result at least as surprising as the one I just saw?
 
 A small ${tex`p`}-value means "luck alone rarely does this". A large one means "luck does this all the time".
 
@@ -94,7 +94,7 @@ More formally: the ${tex`p`}-value is the probability of seeing a result as extr
 *   **${tex`p \le 0.05`}**: **Statistically Significant**. Luck alone would produce a result like this at most 1 time in 20.
 *   **${tex`p > 0.05`}**: **Not Significant**. The result could easily be random noise.
 
-**Quick Tipping Point:** how lopsided do the tosses of a coin have to be before "it's a fair coin" stops being a good explanation?
+**Quick Tipping Point:** how far from 50/50 do the tosses of a coin have to be before "it's a fair coin" stops being a good explanation?
 
 ```js
 display(n_summary_input);
@@ -104,7 +104,7 @@ display(n_summary_input);
 const criticalSummary = findCriticalValue(n_summary, 0.5, 0.05);
 display(criticalSummary > n_summary
   ? html`<p>With <b>${n_summary}</b> tosses you can never tell: even <b>${n_summary}</b> Heads out of ${n_summary} happens to a fair coin too often (${tex`p`} = ${formatP(calculatePValue(n_summary, n_summary))}). You need more tosses.</p>`
-  : html`<p>With <b>${n_summary}</b> tosses, you need at least <b>${criticalSummary}</b> Heads (or at least ${criticalSummary} Tails). A fair coin gives a result that lopsided at most 5% of the time.</p>`);
+  : html`<p>With <b>${n_summary}</b> tosses, you need at least <b>${criticalSummary}</b> Heads (or at least ${criticalSummary} Tails). A fair coin gives a result that far from 50/50 at most 5% of the time.</p>`);
 ```
 
 [Try the advanced calculator below](#tipping-point-calculator).
@@ -577,9 +577,9 @@ Hold on to your guess. We will [come back to it](#back-to-the-three-coins).
 
 Guessing is hard because a fair coin almost never lands on *exactly* half Heads.
 Toss a fair coin ${tex`10`} times and you may well get ${tex`6`} or ${tex`7`} Heads, just by luck.
-So a lopsided count, on its own, proves nothing. The real question is:
+So a count that is far from 50/50 proves nothing on its own. The real question is:
 
-> How lopsided does the count have to be before "it was just luck" stops being a believable explanation?
+> How far from 50/50 does the count have to be before "it was just luck" stops being a believable explanation?
 
 ### What Would a Fair Coin Do?
 
@@ -588,7 +588,7 @@ To answer that, we first need to know what luck alone looks like.
 So let's take a coin we *know* is fair and repeat the same experiment many times:
 toss it ${tex`10`} times, write down the number of Heads, start over.
 
-Then we hold our own result against that pile of results.
+Then we compare our own result with all of those results.
 Say the coin we suspect gave us ${tex`7`} Heads out of ${tex`10`}.
 
 ```js
@@ -675,12 +675,12 @@ That share is the **${tex`p`}-value**:
 
 > The ${tex`p`}-value is the share of fair-coin experiments that end up at least as extreme as ours.
 
-The simulation gives an estimate that wobbles a little on every run.
+The simulation gives an estimate that changes a little on every run.
 The exact value for these settings is **${formatP(calculatePValue(fairN, fairK))}**, and [the math section](#the-math-behind-the-calculators) shows where it comes from.
 
 A few things to try:
 
-*   Set the observed Heads to ${tex`9`}. The orange bars nearly vanish: a fair coin rarely does that.
+*   Set the observed Heads to ${tex`9`}. The orange bars nearly disappear: a fair coin rarely does that.
 *   Set it to ${tex`5`} or ${tex`6`}. Almost everything is orange: a fair coin does that all the time.
 *   Keep the same proportion but toss more: ${tex`70`} Heads out of ${tex`100`}. Still 70% Heads, yet now no fair coin gets anywhere near it.
 
@@ -691,7 +691,7 @@ The chart highlights the results on *both* ends. That is because a coin can be r
 1.  **Heads Bias:** The coin is rigged to show **Heads** more often than it should.
 2.  **Tails Bias:** The coin is rigged to show **Tails** more often than it should.
 
-We don't know in advance which way our coin leans, so a surprising number of Tails should make us just as suspicious as a surprising number of Heads.
+We don't know in advance in which direction our coin is rigged, so a surprising number of Tails should make us just as suspicious as a surprising number of Heads.
 In ${tex`10`} tosses, ${tex`3`} Heads is exactly as far from the middle as ${tex`7`} Heads, so both ends count.
 
 This is called a **two-sided** (or two-tailed) test, and it is the one we use in this article.
@@ -825,7 +825,7 @@ Verdict: <b>${pValueResult <= 0.05 ? "Statistically Significant" : "Not Signific
 
 ### Back to the Three Coins
 
-Now we can judge coins A, B and C with something better than a hunch.
+Now we can judge coins A, B and C with something better than a guess.
 The table uses the tosses you made above, so it changes when you move those sliders.
 
 ```js
@@ -867,7 +867,7 @@ And the fair Coin B? Now and then it gets accused anyway. That is the price of $
 
 ## From Coins to Medicine
 
-A coin toss is a stand-in for any yes/no outcome that luck has a hand in.
+A coin toss can represent any yes/no outcome that depends partly on luck.
 Swap the words, and the same test answers the first question from the top of this article:
 
 > Does a new drug *actually* cure a disease, or did patients get better on their own?
@@ -890,7 +890,7 @@ And the skeptic's answer, "those patients would have recovered anyway", is the *
 Say ${tex`10`} patients take the drug and ${tex`7`} recover.
 ${tex`70`}% instead of ${tex`50`}% sounds like a success.
 But we already know this number: ${tex`7`} out of ${tex`10`} has a ${tex`p`}-value of ${tex`0.34`}.
-Untreated patients would produce a result this lopsided in one trial out of three. There is nothing to see yet.
+Untreated patients would produce a result this far from 50/50 in one trial out of three. There is nothing to see yet.
 
 Now say ${tex`100`} patients take it and ${tex`70`} recover. Still ${tex`70`}%.
 This time the ${tex`p`}-value is about ${tex`0.00008`}: luck alone does this less than once in ${tex`10{,}000`} trials.
@@ -972,7 +972,7 @@ A few things to try:
 ### What the Coin Leaves Out
 
 The coin made one thing easy for us: we *knew* that a fair coin lands on Heads half of the time.
-A real trial has no such luxury, and a few more things change once patients are involved:
+A real trial does not have that advantage, and a few more things change once patients are involved:
 
 *   **Nobody knows the untreated recovery rate exactly.** It depends on the patients, the hospital, the season. So a real trial does not compare the drug with a known ${tex`50`}%. It splits the patients in two groups, gives one the drug and the other a placebo, and compares the two. That is two coins tested against each other, not one coin against a known standard.
 *   **Significant does not mean important.** With enough patients, even a tiny effect becomes statistically significant: ${tex`5{,}100`} recoveries among ${tex`10{,}000`} patients (${tex`51`}% instead of ${tex`50`}%) already has a ${tex`p`}-value below ${tex`0.05`}. The ${tex`p`}-value tells us an effect is probably there. It says nothing about how big it is.
