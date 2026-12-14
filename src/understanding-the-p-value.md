@@ -72,6 +72,14 @@ function formatP(p) {
 // Shared colours for the charts: ordinary outcomes vs. outcomes "at least as extreme".
 const colorOrdinary = "steelblue";
 const colorExtreme = "#e8743b";
+
+// 3D coins: mid-tone faces with a darker rim and a high-contrast letter,
+// so they read on both the light and the dark page background.
+const coinColors = {
+  heads: {face: "#f0b400", rim: "#a87400", text: "#3b2a00"},
+  tails: {face: "#6b7280", rim: "#3f4651", text: "#ffffff"},
+  edge: "#4a4f5a"
+};
 ```
 
 # Understanding the ${tex`p`}-Value
@@ -249,9 +257,10 @@ renderer.setSize(width, height);
 renderer.setPixelRatio(window.devicePixelRatio);
 container.appendChild(renderer.domElement);
 
-const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+// Intensities are in three.js physical units: together they light a flat coin at about full colour.
+const ambientLight = new THREE.AmbientLight(0xffffff, 1.4);
 scene.add(ambientLight);
-const directionalLight = new THREE.DirectionalLight(0xffffff, 1);
+const directionalLight = new THREE.DirectionalLight(0xffffff, 2.4);
 directionalLight.position.set(5, 10, 7.5);
 scene.add(directionalLight);
 
@@ -262,44 +271,50 @@ camera.position.z = adaptiveZ;
 camera.position.y = adaptiveZ * 0.7;
 camera.lookAt(0, 0, 0);
 
-const goldColor = "#ffd700";
-const silverColor = "#888888";
 const coinGeometry = new THREE.CylinderGeometry(1, 1, 0.2, 32);
 
-function createCoinFace(text, bgColor, textColor) {
+// `turn` rotates the letter so that it stands upright for the camera once the coin has landed.
+function createCoinFace(text, {face, rim, text: textColor}, turn) {
   const canvas = document.createElement("canvas");
   canvas.width = 128;
   canvas.height = 128;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = bgColor;
+  ctx.fillStyle = rim;
   ctx.fillRect(0, 0, 128, 128);
+  ctx.beginPath();
+  ctx.arc(64, 64, 54, 0, 2 * Math.PI);
+  ctx.fillStyle = face;
+  ctx.fill();
   ctx.fillStyle = textColor;
-  ctx.font = "bold 80px sans-serif";
+  ctx.font = "bold 76px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, 64, 64);
+  ctx.translate(64, 64);
+  ctx.rotate(turn);
+  ctx.fillText(text, 0, 4);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
 
-const headsTexture = createCoinFace("H", goldColor, silverColor);
-const tailsTexture = createCoinFace("T", silverColor, goldColor);
+const headsTexture = createCoinFace("H", coinColors.heads, Math.PI / 2);
+const tailsTexture = createCoinFace("T", coinColors.tails, Math.PI / 2);
 
+// Low metalness: without an environment map a metallic surface has nothing to reflect and renders almost black.
 const goldMaterial = new THREE.MeshStandardMaterial({
   map: headsTexture,
-  metalness: 0.7,
-  roughness: 0.3
+  metalness: 0.1,
+  roughness: 0.55
 });
 const silverMaterial = new THREE.MeshStandardMaterial({
   map: tailsTexture,
-  metalness: 0.6,
-  roughness: 0.4
+  metalness: 0.1,
+  roughness: 0.55
 });
 const edgeMaterial = new THREE.MeshStandardMaterial({
-  color: 0xb0b0b0,
-  metalness: 0.8,
-  roughness: 0.2
+  color: coinColors.edge,
+  metalness: 0.1,
+  roughness: 0.55
 });
 
 const coinMaterials = [edgeMaterial, goldMaterial, silverMaterial];
@@ -423,30 +438,33 @@ Let's assume we have three coins, A, B, and C.
 ```js
 const THREE_SIM = await import("https://esm.sh/three@0.160.0");
 
-const simGold = "#ffd700";
-const simSilver = "#888888";
-
-function createSimIcon(text, bgColor, textColor) {
+function createSimIcon(text, {face, rim, text: textColor}, turn) {
   const canvas = document.createElement("canvas");
   canvas.width = 128; canvas.height = 128;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = bgColor;
+  ctx.fillStyle = rim;
   ctx.fillRect(0, 0, 128, 128);
+  ctx.beginPath();
+  ctx.arc(64, 64, 54, 0, 2 * Math.PI);
+  ctx.fillStyle = face;
+  ctx.fill();
   ctx.fillStyle = textColor;
-  ctx.font = "bold 80px sans-serif";
+  ctx.font = "bold 76px sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.fillText(text, 64, 64);
+  ctx.translate(64, 64);
+  ctx.rotate(turn);
+  ctx.fillText(text, 0, 4);
   const texture = new THREE_SIM.CanvasTexture(canvas);
   texture.colorSpace = THREE_SIM.SRGBColorSpace;
   return texture;
 }
 
-const headTex = createSimIcon("H", simGold, simSilver);
-const tailTex = createSimIcon("T", simSilver, simGold);
-const edgeMatSetup = new THREE_SIM.MeshStandardMaterial({color: 0xb0b0b0, metalness: 0.8, roughness: 0.2});
-const headMatSetup = new THREE_SIM.MeshStandardMaterial({map: headTex, metalness: 0.7, roughness: 0.3});
-const tailMatSetup = new THREE_SIM.MeshStandardMaterial({map: tailTex, metalness: 0.6, roughness: 0.4});
+const headTex = createSimIcon("H", coinColors.heads, Math.PI / 2);
+const tailTex = createSimIcon("T", coinColors.tails, Math.PI / 2);
+const edgeMatSetup = new THREE_SIM.MeshStandardMaterial({color: coinColors.edge, metalness: 0.1, roughness: 0.55});
+const headMatSetup = new THREE_SIM.MeshStandardMaterial({map: headTex, metalness: 0.1, roughness: 0.55});
+const tailMatSetup = new THREE_SIM.MeshStandardMaterial({map: tailTex, metalness: 0.1, roughness: 0.55});
 const simCoinGeo = new THREE_SIM.CylinderGeometry(1, 1, 0.2, 32);
 
 function runCoinSim(container, data, invalidation) {
@@ -460,10 +478,10 @@ function runCoinSim(container, data, invalidation) {
   renderer.setPixelRatio(window.devicePixelRatio);
   container.appendChild(renderer.domElement);
 
-  const light = new THREE_SIM.DirectionalLight(0xffffff, 1);
+  const light = new THREE_SIM.DirectionalLight(0xffffff, 2.4);
   light.position.set(5, 10, 7.5);
   scene.add(light);
-  scene.add(new THREE_SIM.AmbientLight(0xffffff, 0.5));
+  scene.add(new THREE_SIM.AmbientLight(0xffffff, 1.4));
 
   const coins = [];
   const spacing = 2.5;
