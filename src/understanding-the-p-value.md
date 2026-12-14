@@ -91,6 +91,87 @@ A small ${tex`p`}-value means "luck alone rarely does this". A large one means "
 
 More formally: the ${tex`p`}-value is the probability of seeing a result as extreme as (or more extreme than) what you observed, assuming the **Null Hypothesis** (the "it's just luck" assumption) is true.
 
+For a coin tossed ${tex`n`} times that showed ${tex`k`} Heads, that probability has four parts:
+
+<style>
+.pv-formula {
+  --pv-both: #e8a50c;
+  --pv-sum: #4269d0;
+  --pv-ways: #3ca951;
+  --pv-seq: #a463f2;
+  margin: 1rem 0 1.5rem;
+  max-width: 640px;
+}
+.pv-formula .pv-math {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.5rem 0;
+}
+.pv-formula .pv-math .katex-display { margin: 0; }
+.pv-formula .pv-math .katex-display > .katex { text-align: left; }
+.pv-formula .pv-both { --pv-c: var(--pv-both); }
+.pv-formula .pv-sum { --pv-c: var(--pv-sum); }
+.pv-formula .pv-ways { --pv-c: var(--pv-ways); }
+.pv-formula .pv-seq { --pv-c: var(--pv-seq); }
+.pv-formula .katex .pv-both,
+.pv-formula .katex .pv-sum,
+.pv-formula .katex .pv-ways,
+.pv-formula .katex .pv-seq {
+  display: inline-block;
+  padding: 0.18em 0.32em;
+  border-radius: 0.3em;
+  background: color-mix(in srgb, var(--pv-c) 26%, var(--theme-background));
+  box-shadow: inset 0 -0.14em 0 var(--pv-c);
+}
+.pv-formula .pv-example-label {
+  margin: 0.75rem 0 0;
+  font-size: 0.85em;
+  color: var(--theme-foreground-muted);
+}
+.pv-formula dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem 0.9rem;
+  align-items: center;
+  margin: 0.75rem 0 0;
+  font-size: 0.92em;
+  line-height: 1.35;
+}
+.pv-formula dt { justify-self: center; }
+.pv-formula dd { margin: 0; }
+.pv-formula .pv-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.85em;
+  color: var(--theme-foreground-muted);
+}
+@media (max-width: 480px) {
+  .pv-formula .pv-math { font-size: 0.85em; }
+  .pv-formula .pv-math .pv-ways,
+  .pv-formula .pv-math .pv-sum { padding-left: 0.16em; padding-right: 0.16em; }
+}
+</style>
+
+```js
+const texPart = tex.options({trust: true, strict: false});
+const texPartBlock = tex.options({trust: true, strict: false, displayMode: true});
+display(html`<div class="pv-formula">
+  <div class="pv-math">${texPartBlock`p\text{-value} = \htmlClass{pv-both}{2} \times \htmlClass{pv-sum}{\sum_{i=k}^{n}} \, \htmlClass{pv-ways}{\binom{n}{i}} \times \htmlClass{pv-seq}{0.5^{\,n}}`}</div>
+  <dl>
+    <dt>${texPart`\htmlClass{pv-both}{2}`}</dt>
+    <dd><b>Both ends count.</b> Too many Tails is as suspicious as too many Heads, so we count one end and double it.</dd>
+    <dt>${texPart`\htmlClass{pv-sum}{\textstyle\sum_{i=k}^{n}}`}</dt>
+    <dd><b>Add up</b> your result and everything more extreme: ${tex`k`} Heads, ${tex`k+1`} Heads, and so on up to ${tex`n`} Heads.</dd>
+    <dt>${texPart`\htmlClass{pv-ways}{\tbinom{n}{i}}`}</dt>
+    <dd><b>The number of ways</b> to get exactly ${tex`i`} Heads in ${tex`n`} tosses.</dd>
+    <dt>${texPart`\htmlClass{pv-seq}{0.5^{\,n}}`}</dt>
+    <dd><b>The chance of each one of those ways</b>: every toss of a fair coin has a chance of ${tex`0.5`}, and there are ${tex`n`} tosses.</dd>
+  </dl>
+  <p class="pv-example-label">With ${tex`7`} Heads in ${tex`10`} tosses the ${tex`p`}-value is ${tex`0.34`}:</p>
+  <div class="pv-math">${texPartBlock`\htmlClass{pv-both}{2} \times \htmlClass{pv-sum}{\big( \htmlClass{pv-ways}{120} + \htmlClass{pv-ways}{45} + \htmlClass{pv-ways}{10} + \htmlClass{pv-ways}{1} \big)} \times \htmlClass{pv-seq}{0.5^{10}}`}</div>
+  <p class="pv-note">The formula is written for more Heads than Tails. With more Tails, count the Tails instead. <a href="#the-math-behind-the-calculators">The math section</a> builds it step by step.</p>
+</div>`);
+```
+
 *   **${tex`p \le 0.05`}**: **Statistically Significant**. Luck alone would produce a result like this at most 1 time in 20.
 *   **${tex`p > 0.05`}**: **Not Significant**. The result could easily be random noise.
 
