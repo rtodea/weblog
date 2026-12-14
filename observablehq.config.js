@@ -6,6 +6,25 @@ const preview = Boolean(process.env.WEBLOG_PREVIEW);
 // The choice is remembered in localStorage; without one, phones start with sans-serif.
 const fontToggle = `
 <style>
+/* GitLab Sans (OFL-1.1). The browser downloads it only when the sans-serif face is in use. */
+@font-face {
+  font-family: "GitLab Sans";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans.woff2") format("woff2");
+}
+@font-face {
+  font-family: "GitLab Sans";
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/npm/@gitlab/fonts@1.3.1/gitlab-sans/GitLabSans-Italic.woff2") format("woff2");
+}
+html[data-font="sans"] {
+  --sans-serif: "GitLab Sans", -apple-system, BlinkMacSystemFont, "avenir next", avenir, helvetica,
+    "helvetica neue", ubuntu, roboto, noto, "segoe ui", arial, sans-serif;
+}
 html[data-font="sans"] body { font-family: var(--sans-serif); }
 .font-toggle {
   display: flex;
