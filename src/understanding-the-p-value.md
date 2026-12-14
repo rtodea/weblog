@@ -244,7 +244,7 @@ A small simulation of tossing ${tex`n`} coins.
 ```js
 const THREE = await import("https://esm.sh/three@0.160.0");
 
-const container = html`<div style="width: 100%; height: 300px; background: var(--theme-background-alt); border-radius: 8px; overflow: hidden; position: relative;"></div>`;
+const container = html`<div style="width: 100%; height: 300px; background: var(--theme-background); border-radius: 8px; overflow: hidden; position: relative;"></div>`;
 display(container);
 
 const width = container.clientWidth || 640;
@@ -582,7 +582,7 @@ view(coinA_input);
 
 ```js
 const dataA = Array.from({length: coinA_n}, () => Math.random() < 0.2 ? "Heads" : "Tails"); // Rigged Tails
-const containerA = html`<div style="width: 100%; height: 250px; background: var(--theme-background-alt); border-radius: 8px; overflow: hidden;"></div>`;
+const containerA = html`<div style="width: 100%; height: 250px; background: var(--theme-background); border-radius: 8px; overflow: hidden;"></div>`;
 display(containerA);
 runCoinSim(containerA, dataA, invalidation);
 ```
@@ -614,7 +614,7 @@ view(coinB_input);
 
 ```js
 const dataB = Array.from({length: coinB_n}, () => Math.random() < 0.5 ? "Heads" : "Tails"); // Fair
-const containerB = html`<div style="width: 100%; height: 250px; background: var(--theme-background-alt); border-radius: 8px; overflow: hidden;"></div>`;
+const containerB = html`<div style="width: 100%; height: 250px; background: var(--theme-background); border-radius: 8px; overflow: hidden;"></div>`;
 display(containerB);
 runCoinSim(containerB, dataB, invalidation);
 ```
@@ -646,7 +646,7 @@ view(coinC_input);
 
 ```js
 const dataC = Array.from({length: coinC_n}, () => Math.random() < 0.8 ? "Heads" : "Tails"); // Rigged Heads
-const containerC = html`<div style="width: 100%; height: 250px; background: var(--theme-background-alt); border-radius: 8px; overflow: hidden;"></div>`;
+const containerC = html`<div style="width: 100%; height: 250px; background: var(--theme-background); border-radius: 8px; overflow: hidden;"></div>`;
 display(containerC);
 runCoinSim(containerC, dataC, invalidation);
 ```
