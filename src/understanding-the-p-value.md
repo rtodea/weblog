@@ -99,6 +99,8 @@ A small ${tex`p`}-value means "luck alone rarely does this". A large one means "
 
 More formally: the ${tex`p`}-value is the probability of seeing a result as extreme as (or more extreme than) what you observed, assuming the **Null Hypothesis** (the "it's just luck" assumption) is true.
 
+### The Formula in Four Parts
+
 For a coin tossed ${tex`n`} times that showed ${tex`k`} Heads, that probability has four parts:
 
 <style>
@@ -180,10 +182,14 @@ display(html`<div class="pv-formula">
 </div>`);
 ```
 
+### Significant or Not
+
 *   **${tex`p \le 0.05`}**: **Statistically Significant**. Luck alone would produce a result like this at most 1 time in 20.
 *   **${tex`p > 0.05`}**: **Not Significant**. The result could easily be random noise.
 
-**Quick Tipping Point:** how far from 50/50 do the tosses of a coin have to be before "it's a fair coin" stops being a good explanation?
+### Quick Tipping Point
+
+How far from 50/50 do the tosses of a coin have to be before "it's a fair coin" stops being a good explanation?
 
 ```js
 display(n_summary_input);
@@ -198,9 +204,7 @@ display(criticalSummary > n_summary
 
 [Try the advanced calculator below](#tipping-point-calculator).
 
----
-
-**Why do we care about ${tex`p`}-values?**
+## Why Do We Care?
 
 In science, medicine, and critical thinking, we often need to decide if an observation is "real" or just a random fluke. For example:
 *   Does a new drug *actually* cure a disease, or did patients get better on their own?
@@ -674,6 +678,8 @@ If you had to guess which coin is rigged, which one would it be?
 
 Hold on to your guess. We will [come back to it](#back-to-the-three-coins).
 
+### Why Guessing Is Hard
+
 Guessing is hard because a fair coin almost never lands on *exactly* half Heads.
 Toss a fair coin ${tex`10`} times and you may well get ${tex`6`} or ${tex`7`} Heads, just by luck.
 So a count that is far from 50/50 proves nothing on its own. The real question is:
@@ -770,7 +776,9 @@ display(html`<p>Out of <b>${fairReps}</b> experiments with a fair coin, <b>${fai
 }</p>`);
 ```
 
-That share is the **${tex`p`}-value**:
+### The ${tex`p`}-Value as a Share
+
+The share we just counted is the **${tex`p`}-value**:
 
 > The ${tex`p`}-value is the share of fair-coin experiments that end up at least as extreme as ours.
 
@@ -804,11 +812,15 @@ Statisticians have names for the pieces we just used:
 *   **${tex`p`}-value**: the probability of a result at least as extreme as ours, assuming ${tex`H_0`} is true.
 *   **Significance Level** (${tex`\alpha`}): the line we draw, before the experiment, for "too rare to be luck". The usual choice is ${tex`0.05`}, or ${tex`5`}%.
 
+### The Decision Rule
+
 If the ${tex`p`}-value is at or below ${tex`\alpha`}, we **reject** ${tex`H_0`} and conclude the coin is **likely rigged**.
 Otherwise we **fail to reject** ${tex`H_0`}: we don't have enough evidence against the fair coin. That is not the same as proving the coin is fair.
 
 The line has a price. With ${tex`\alpha = 0.05`}, a perfectly fair coin still crosses it in up to ${tex`1`} experiment out of ${tex`20`}, and gets accused for nothing.
 The other side of that number, ${tex`1 - \alpha = 95`}%, is called the **confidence level**.
+
+### What the ${tex`p`}-Value Does Not Say
 
 One caution: the ${tex`p`}-value is **not** the probability that the coin is fair.
 It is computed by *assuming* the coin is fair.
@@ -958,6 +970,8 @@ Compare it with your guess, then check the answer.
 
 </details>
 
+### Why Ten Tosses Are Not Enough
+
 With only ${tex`10`} tosses each, the table is often wrong about A and C.
 They are heavily rigged, yet ${tex`10`} tosses catch them only about ${tex`4`} times out of ${tex`10`}: a small experiment leaves luck a lot of room.
 Give each coin ${tex`100`} tosses and they get caught practically every time.
@@ -970,6 +984,8 @@ A coin toss can represent any yes/no outcome that depends partly on luck.
 Swap the words, and the same test answers the first question from the top of this article:
 
 > Does a new drug *actually* cure a disease, or did patients get better on their own?
+
+### The Drug as a Rigged Coin
 
 Imagine a disease from which **half** of the patients recover within a week on their own, with no treatment at all.
 A company claims its new drug improves those odds.
@@ -985,6 +1001,8 @@ A company claims its new drug improves those odds.
 
 In other words, the drug promises to **rig the coin** in the patient's favor.
 And the skeptic's answer, "those patients would have recovered anyway", is the **Null Hypothesis**.
+
+### Same Recovery Rate, Opposite Verdicts
 
 Say ${tex`10`} patients take the drug and ${tex`7`} recover.
 ${tex`70`}% instead of ${tex`50`}% sounds like a success.
@@ -1012,13 +1030,18 @@ view(drugForm);
 ```
 
 ```js
-const drugRerun = view(Inputs.button("Run a new trial"));
+const drugRerun = view(Inputs.button("Run another trial with the same settings"));
+// Counts the trials. It lives in its own cell, so it survives every re-run of the trial below.
+const drugTrialCounter = {count: 0};
 ```
+
+Moving a slider already runs a new trial, with a new group of patients. The button runs one more trial with the same settings.
 
 ```js
 drugRerun; // re-run this cell when the button is clicked
 const drugN = drugValues.n;
 const drugRate = drugValues.rate / 100;
+const drugTrialNumber = ++drugTrialCounter.count;
 const drugPatients = Array.from({length: drugN}, () => Math.random() < drugRate);
 const drugRecovered = drugPatients.filter(d => d).length;
 const drugP = calculatePValue(drugN, drugRecovered);
@@ -1037,6 +1060,7 @@ const dotStyle = recovered => `display: inline-block; box-sizing: border-box; wi
 display(html`
 <div class="card" style="padding: 20px; border-left: 5px solid var(--theme-foreground-muted, #ccc); display: flex; flex-direction: column; gap: 10px;">
 <h3 style="margin: 0; color: var(--theme-foreground-focus);">What the researcher sees</h3>
+<div style="font-size: 0.8em; color: var(--theme-foreground-muted);">Trial number ${drugTrialNumber}, with ${drugN} new patients.</div>
 <div style="display: flex; flex-wrap: wrap; gap: 4px; max-width: 560px;">
 ${drugPatients.map(r => html`<span title="${r ? "Recovered" : "Did not recover"}" style="${dotStyle(r)}"></span>`)}
 </div>
@@ -1090,6 +1114,8 @@ Then we ask ourselves:
 For landing on Heads, remember the probability formula: 
 
 > ${tex`\Pr(\text{Heads}) = \frac{\text{Number of favorable outcomes}}{\text{Total number of possible outcomes}} = \frac{1}{2}`}
+
+### Which Results Count as Extreme?
 
 To find the ${tex`p`}-value, we don't just look at the probability of the result we got, i.e. ${tex`7`} **Heads**. 
 We have to look at how likely it is to get a result at least as **extreme** as the one we observed.
@@ -1157,6 +1183,8 @@ To find the ${tex`p`}-value, we need to add up the probabilities of all these ex
 Because the fair coin (${tex`\Pr(\text{Heads})=\Pr(\text{Tails})=0.5`}) is symmetric, the probability of the _high side_ is identical to the probability of the low side.
 We can just calculate the probability for the _high side_ (${tex`7`}, ${tex`8`}, ${tex`9`}, ${tex`10`}) and double it.
 
+### The Probability of Exactly 7 Heads
+
 > How to calculate the probability of getting exactly ${tex`7`} Heads in ${tex`10`} tosses?
 
 First, we consider the probability of getting exactly ${tex`7`} Heads in ${tex`10`} tosses:
@@ -1167,6 +1195,8 @@ We're missing two pieces.
 
 > ${tex`\Pr(\text{7 Heads}) = \square \cdot \square`}
 
+#### First Piece: One Specific Sequence
+
 The first piece is the probability of *one specific sequence* with ${tex`7`} Heads, for example `H H H H H H H T T T`.
 We tossed the coin ${tex`10`} times, so if we got ${tex`7`} Heads, we also got ${tex`3`} Tails.
 Every single toss has a probability of ${tex`0.5`}, whichever side it shows, and the tosses don't influence each other, so we multiply:
@@ -1176,6 +1206,8 @@ Every single toss has a probability of ${tex`0.5`}, whichever side it shows, and
 The formula looks like:
 
 > ${tex`\Pr(\text{7 Heads}) = \square \cdot 0.5^{10}`}
+
+#### Second Piece: The Number of Sequences
 
 The second piece is the number of such sequences: the number of ways to arrange ${tex`7`} Heads in ${tex`10`} tosses.
 
@@ -1357,7 +1389,9 @@ So the final formula is:
 
 > ${tex`\Pr(\text{7 Heads}) = \binom{10}{7} \times \left(\frac{1}{2}\right)^{10} = 120 \times (0.5)^{10} \approx 0.117`}
 
-Then we want to consider the other extreme cases:
+### Adding 8, 9 and 10 Heads
+
+Now we consider the other extreme cases:
 
 1. 8 Heads and 2 Tails, i.e. ${tex`\Pr(\text{8 Heads})`}
 2. 9 Heads and 1 Tail, i.e. ${tex`\Pr(\text{9 Heads})`}
@@ -1389,6 +1423,8 @@ So let's sum up all the ways to get a result **at least as extreme as ${tex`7`} 
 
 > ${tex`\Pr(\text{at least 7 Heads}) = 176 \times (0.5)^{10}`}
 
+### Doubling for the Low Side
+
 Since it is a symmetric two-tailed test, the ways for the _low side_ are the same. 
 
 > ${tex`\Pr(\text{at most 3 Heads}) = \Pr(\text{at least 7 Heads})`}
@@ -1397,7 +1433,9 @@ Since it is a symmetric two-tailed test, the ways for the _low side_ are the sam
 
 This is the two-tailed ${tex`p`}-value.
 
-It is ${tex`34.4\%`}, which is bigger than ${tex`5\%`}, so we fail to reject ${tex`H_0`}.
+### Reading the Result
+
+The ${tex`p`}-value is ${tex`34.4\%`}, which is bigger than ${tex`5\%`}, so we fail to reject ${tex`H_0`}.
 
 Here is what that number tells us: 
 If you had a perfectly fair coin and repeated this ${tex`10`}-toss experiment many times,
@@ -1438,6 +1476,8 @@ As some of you have noticed, the problem can also be reduced to:
 > ${tex`\Pr(\text{at least 7 Heads}) = \frac{\text{number of ways to get at least 7 Heads}}{\text{total number of possible outcomes}}`}
 
 The **number of ways to get at least 7 Heads** are the sum of the combinations of ${tex`7`}, ${tex`8`}, ${tex`9`}, and ${tex`10`}, i.e. ${tex`\binom{10}{7} + \binom{10}{8} + \binom{10}{9} + \binom{10}{10}`}.
+
+#### Counting Every Possible Outcome
 
 The **total number of possible outcomes** for ${tex`10`} tosses is the number of strings of this type:
 
