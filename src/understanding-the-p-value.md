@@ -1091,6 +1091,53 @@ A few things to try:
 *   Leave the drug at ${tex`70`}% with ${tex`10`} patients and run several trials. The drug truly works, and still most trials cannot tell it apart from luck.
 *   Raise the patients to ${tex`100`}. Now nearly every trial catches it.
 *   Set the drug to ${tex`50`}%, a drug that does nothing, and keep running trials. Every so often one of them comes out "significant" anyway. This is the false alarm that ${tex`\alpha = 0.05`} allows.
+*   Set the drug to ${tex`63`}% with ${tex`10`} patients and click the button until a trial comes out "significant". Then look at the recovery rate in that trial. [The next section](#trying-until-it-works) explains what you will see.
+
+### Trying Until It Works
+
+Click the button enough times and sooner or later a trial comes out "Statistically Significant", whatever the drug really does.
+
+```js
+const drugPct = x => x > 0.995 ? "more than 99%" : `${(100 * x).toFixed(x < 0.1 ? 1 : 0)}%`;
+const drugAtLeastOnce = trials => 1 - Math.pow(1 - drugDetect, trials);
+
+display(html`<p>With the settings above (<b>${drugN}</b> patients, recovery rate <b>${drugValues.rate}%</b>), one trial comes out significant <b>${drugPct(drugDetect)}</b> of the time. Run <b>20</b> trials and the chance that at least one of them is significant is <b>${drugPct(drugAtLeastOnce(20))}</b>. Run <b>50</b> trials and it is <b>${drugPct(drugAtLeastOnce(50))}</b>.</p>`);
+```
+
+The same happens with a drug that does nothing.
+With ${tex`10`} patients, such a drug passes the test in ${tex`2.1`}% of the trials. Run ${tex`50`} trials and the chance that at least one of them passes is ${tex`66`}%.
+
+The ${tex`p`}-value describes **one** attempt, planned in advance.
+If we make many attempts and then report only the one that passed, "luck does this at most ${tex`1`} time in ${tex`20`}" is no longer true: we gave luck many chances.
+Reporting only the attempt that passed is called **${tex`p`}-hacking**.
+
+#### The Forms of ${tex`p`}-Hacking
+
+Repeating a whole trial many times is expensive, so in real research ${tex`p`}-hacking usually takes other forms.
+They all have the same effect: luck gets more than one chance.
+
+*   **Stopping when the result looks good.** The researchers check the data after every new patient, and stop the trial at the moment the ${tex`p`}-value drops below ${tex`0.05`}.
+*   **Measuring many things.** They follow ${tex`20`} symptoms, and report the one symptom that came out significant.
+*   **Searching in subgroups.** The drug shows nothing for all the patients together, but it shows something for women over ${tex`50`}, so the report is about them.
+*   **Trying several analyses.** They remove a few "unusual" patients, or change the statistical test, until the result passes.
+
+#### Publication Bias
+
+There is a related problem in which nobody cheats.
+Many teams run one honest trial each. The journals publish mostly the trials that came out significant.
+The reader sees the one trial that passed and never sees the others. This is called **publication bias**.
+
+#### Small Trials That Pass Exaggerate
+
+With ${tex`10`} patients, the only way to pass the test is to have ${tex`9`} or ${tex`10`} recoveries (or ${tex`0`} or ${tex`1`}).
+So when a drug that really lifts the recovery rate to ${tex`63`}% passes a small trial, that trial almost always shows ${tex`90`}% or ${tex`100`}%.
+A small trial can pass only by showing a very large effect. When the real effect is modest, the trials that pass exaggerate it.
+
+#### The Defence: Decide Before You Look
+
+The usual defence is **pre-registration**.
+Before the trial starts, the researchers publish how many patients they will include, what they will measure, and how they will analyze the results.
+After that, a result that was chosen because it looked good is easy to notice.
 
 ### What the Coin Leaves Out
 
