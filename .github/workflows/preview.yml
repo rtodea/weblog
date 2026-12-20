@@ -1,0 +1,55 @@
+name: Preview on weblog-next
+
+# Branch `next` is published to https://rtodea.github.io/weblog-next/
+# so a change can be read before it is merged to master (the live site).
+
+on:
+  push:
+    branches: ["next"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "preview"
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          WEBLOG_PREVIEW: "1"
+
+      - name: Publish to rtodea/weblog-next (gh-pages)
+        env:
+          DEPLOY_KEY: ${{ secrets.WEBLOG_NEXT_DEPLOY_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/weblog_next
+          chmod 600 ~/.ssh/weblog_next
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/weblog_next -o IdentitiesOnly=yes"
+          cd dist
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Preview of ${GITHUB_REPOSITORY}@${GITHUB_SHA::7} (${GITHUB_REF_NAME})"
+          git push -q -f git@github.com:rtodea/weblog-next.git gh-pages
